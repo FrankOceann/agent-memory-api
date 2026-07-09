@@ -78,3 +78,27 @@ def delete_memory(
     session.commit()
 
     return {"message": "Memory deleted"}
+
+@app.put("/memories/{memory_id}")
+def update_memory(
+    memory_id: int,
+    memory_data: MemoryCreate,
+    session: Annotated[Session, Depends(database.get_session)],
+):
+    memory = session.get(Memory, memory_id)
+
+    if memory is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Memory not found",
+        )
+
+    memory.user_id = memory_data.user_id
+    memory.content = memory_data.content
+    memory.category = memory_data.category
+
+    session.add(memory)
+    session.commit()
+    session.refresh(memory)
+
+    return memory

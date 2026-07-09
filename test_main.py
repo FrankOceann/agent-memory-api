@@ -202,3 +202,48 @@ def test_delete_memory_api():
     assert delete_response.json() == {"message": "Memory deleted"}
 
     assert get_response.status_code == 404
+
+def test_update_memory_api():
+    with TestClient(app) as test_client:
+        create_response = test_client.post(
+            "/memories",
+            json={
+                "user_id": "frank",
+                "content": "旧记忆内容",
+                "category": "learning",
+            },
+        )
+
+        memory_id = create_response.json()["id"]
+
+        update_response = test_client.put(
+            f"/memories/{memory_id}",
+            json={
+                "user_id": "frank",
+                "content": "新记忆内容",
+                "category": "updated",
+            },
+        )
+
+    assert update_response.status_code == 200
+
+    data = update_response.json()
+
+    assert data["id"] == memory_id
+    assert data["user_id"] == "frank"
+    assert data["content"] == "新记忆内容"
+    assert data["category"] == "updated"
+
+def test_update_nonexistent_memory_returns_404():
+    with TestClient(app) as test_client:
+        response = test_client.put(
+            "/memories/999",
+            json={
+                "user_id": "frank",
+                "content": "不存在的记忆",
+                "category": "learning",
+            },
+        )
+
+    assert response.status_code == 404
+    assert response.json()["detail"] == "Memory not found"
