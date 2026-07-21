@@ -12,6 +12,9 @@
 - FastAPI 启动时自动创建数据库表
 - 使用 pytest 编写自动化测试
 - 每个测试使用独立临时数据库，避免测试互相污染
+- 支持按 user_id 查询某个用户的记忆
+- 支持按 category 查询某类记忆
+- 支持同时按 user_id 和 category 组合筛选记忆
 
 ## 文件说明
 
@@ -29,10 +32,20 @@ requirements.txt  项目依赖
 | --- | --- | --- |
 | GET | / | 健康检查 |
 | POST | /memories | 创建一条记忆 |
-| GET | /memories | 查询记忆列表 |
+| GET | /memories | 查询记忆列表，支持 user_id 和 category 筛选 |
 | GET | /memories/{memory_id} | 查询单条记忆 |
 | PUT | /memories/{memory_id} | 更新单条记忆 |
 | DELETE | /memories/{memory_id} | 删除单条记忆 |
+
+## 查询筛选示例
+
+```text
+GET /memories?user_id=frank
+GET /memories?category=learning
+GET /memories?user_id=frank&category=learning
+```
+
+当 Agent 准备回答用户问题时，可以先按用户和记忆分类查询相关长期记忆，再把查询结果作为上下文使用。
 
 ## 记忆数据格式
 
@@ -84,7 +97,7 @@ python -m pytest -q
 当前测试结果：
 
 ```text
-12 passed, 1 warning
+15 passed, 1 warning
 ```
 
 其中 warning 来自 FastAPI/TestClient 依赖提示，当前阶段可以忽略。

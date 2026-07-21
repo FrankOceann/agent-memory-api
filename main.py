@@ -40,8 +40,17 @@ def create_memory(
 @app.get("/memories")
 def get_memories(
     session: Annotated[Session, Depends(database.get_session)],
+    user_id: str | None = None,
+    category: str | None = None,
 ):
     statement = select(Memory)
+
+    if user_id is not None:
+        statement = statement.where(Memory.user_id == user_id)
+
+    if category is not None:
+        statement = statement.where(Memory.category == category)
+
     memories = session.exec(statement).all()
 
     return memories

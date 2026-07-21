@@ -247,3 +247,147 @@ def test_update_nonexistent_memory_returns_404():
 
     assert response.status_code == 404
     assert response.json()["detail"] == "Memory not found"
+
+def test_get_memories_filter_by_user_id():
+    with TestClient(app) as test_client:
+        test_client.post(
+            "/memories",
+            json={
+                "user_id": "frank",
+                "content": "frank 的记忆",
+                "category": "learning",
+            },
+        )
+
+        test_client.post(
+            "/memories",
+            json={
+                "user_id": "alice",
+                "content": "alice 的记忆",
+                "category": "learning",
+            },
+        )
+
+        response = test_client.get("/memories?user_id=frank")
+
+    assert response.status_code == 200
+
+    data = response.json()
+
+    assert len(data) == 1
+    assert data[0]["user_id"] == "frank"
+    assert data[0]["content"] == "frank 的记忆"
+
+def test_get_memories_filter_by_category():
+    with TestClient(app) as test_client:
+        test_client.post(
+            "/memories",
+            json={
+                "user_id": "frank",
+                "content": "学习类记忆",
+                "category": "learning",
+            },
+        )
+
+        test_client.post(
+            "/memories",
+            json={
+                "user_id": "frank",
+                "content": "偏好类记忆",
+                "category": "preference",
+            },
+        )
+
+        response = test_client.get("/memories?category=learning")
+
+    assert response.status_code == 200
+
+    data = response.json()
+
+    assert len(data) == 1
+    assert data[0]["category"] == "learning"
+    assert data[0]["content"] == "学习类记忆"
+def test_get_memories_filter_by_user_id_and_category():
+    with TestClient(app) as test_client:
+        test_client.post(
+            "/memories",
+            json={
+                "user_id": "frank",
+                "content": "Frank 的学习记忆",
+                "category": "learning",
+            },
+        )
+
+        test_client.post(
+            "/memories",
+            json={
+                "user_id": "frank",
+                "content": "Frank 的偏好记忆",
+                "category": "preference",
+            },
+        )
+
+        test_client.post(
+            "/memories",
+            json={
+                "user_id": "alice",
+                "content": "Alice 的学习记忆",
+                "category": "learning",
+            },
+        )
+
+        response = test_client.get(
+            "/memories?user_id=frank&category=learning"
+        )
+
+    assert response.status_code == 200
+
+    data = response.json()
+
+    assert len(data) == 1
+    assert data[0]["user_id"] == "frank"
+    assert data[0]["category"] == "learning"
+    assert data[0]["content"] == "Frank 的学习记忆"
+
+    
+def test_get_memories_filter_by_user_id_and_category():
+    with TestClient(app) as test_client:
+        test_client.post(
+            "/memories",
+            json={
+                "user_id": "frank",
+                "content": "Frank 的学习记忆",
+                "category": "learning",
+            },
+        )
+
+        test_client.post(
+            "/memories",
+            json={
+                "user_id": "frank",
+                "content": "Frank 的偏好记忆",
+                "category": "preference",
+            },
+        )
+
+        test_client.post(
+            "/memories",
+            json={
+                "user_id": "alice",
+                "content": "Alice 的学习记忆",
+                "category": "learning",
+            },
+        )
+
+        response = test_client.get(
+            "/memories?user_id=frank&category=learning"
+        )
+
+    assert response.status_code == 200
+
+    data = response.json()
+
+    assert len(data) == 1
+    assert data[0]["user_id"] == "frank"
+    assert data[0]["category"] == "learning"
+    assert data[0]["content"] == "Frank 的学习记忆"
